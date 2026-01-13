@@ -1,30 +1,44 @@
 import React from "react";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/auth/useAuth";
 
-function MyProfile() {
-  const { profile } = useAuth();
+/* ===== Types ===== */
+interface UserPhoto {
+  url: string;
+}
 
-  // console.log(profile); // Đã comment log theo yêu cầu
+interface UserProfile {
+  name: string;
+  email: string;
+  role: "admin" | "user";
+  phone?: string;
+  education?: string;
+  photo?: UserPhoto;
+}
+
+/* ===== Component ===== */
+const MyProfile: React.FC = () => {
+  const { profile } = useAuth() as { profile: UserProfile | null };
 
   return (
     <div className="min-h-screen bg-gray-50 flex justify-center items-center p-4">
       <div className="bg-white shadow-2xl rounded-3xl overflow-hidden max-w-md w-full border border-gray-100">
-        {/* Phần Header & Ảnh bìa */}
+        {/* Header / Cover */}
         <div className="relative h-40 bg-gradient-to-r from-blue-500 to-indigo-600">
-          {/* Bạn có thể dùng ảnh blog đầu tiên làm cover hoặc dùng màu gradient như trên */}
           <div className="absolute inset-0 opacity-20">
-            <img
-              src={profile?.photo?.url}
-              className="w-full h-full object-cover blur-sm"
-              alt="cover-blur"
-            />
+            {profile?.photo?.url && (
+              <img
+                src={profile.photo.url}
+                className="w-full h-full object-cover blur-sm"
+                alt="cover-blur"
+              />
+            )}
           </div>
 
-          {/* Avatar chính giữa */}
+          {/* Avatar */}
           <div className="absolute inset-x-0 bottom-0 transform translate-y-1/2 flex justify-center">
             <div className="p-1 bg-white rounded-full shadow-xl">
               <img
-                src={profile?.photo?.url || "https://via.placeholder.com/150"}
+                src={profile?.photo?.url ?? "https://via.placeholder.com/150"}
                 alt="avatar"
                 className="w-28 h-28 rounded-full object-cover border-4 border-white"
               />
@@ -32,11 +46,12 @@ function MyProfile() {
           </div>
         </div>
 
-        {/* Nội dung thông tin chi tiết */}
+        {/* Content */}
         <div className="pt-16 pb-10 px-8 text-center">
           <h2 className="text-3xl font-extrabold text-gray-800 tracking-tight">
             {profile?.name}
           </h2>
+
           <span className="inline-block mt-2 px-4 py-1 bg-blue-100 text-blue-600 text-xs font-bold rounded-full uppercase tracking-widest">
             {profile?.role === "admin" ? "Quản trị viên" : "Thành viên"}
           </span>
@@ -68,7 +83,6 @@ function MyProfile() {
             </div>
           </div>
 
-          {/* Nút hành động bổ sung nếu cần */}
           <div className="mt-8">
             <button className="w-full py-3 bg-gray-800 text-white rounded-xl font-bold hover:bg-gray-900 transition-all duration-300 shadow-lg shadow-gray-200">
               CHỈNH SỬA HỒ SƠ
@@ -78,6 +92,6 @@ function MyProfile() {
       </div>
     </div>
   );
-}
+};
 
 export default MyProfile;

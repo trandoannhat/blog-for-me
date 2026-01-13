@@ -1,47 +1,58 @@
-import axios from "axios";
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 
-function MyBlogs() {
-  const [myBlogs, setMyBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
+/* ===== Types ===== */
+interface BlogImage {
+  url: string;
+}
 
-  // Lấy URL từ biến môi trường
-  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+interface Blog {
+  _id: string;
+  title: string;
+  category: string;
+  blogImage?: BlogImage;
+}
+
+/* ===== Component ===== */
+const MyBlogs: React.FC = () => {
+  const [myBlogs, setMyBlogs] = useState<Blog[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL as string;
 
   useEffect(() => {
     const fetchMyBlogs = async () => {
       try {
-        const { data } = await axios.get(`${BACKEND_URL}/api/blogs/my-blog`, {
-          withCredentials: true,
-        });
-        // console.log(data); // Đã comment log
+        const { data } = await axios.get<Blog[]>(
+          `${BACKEND_URL}/api/blogs/my-blog`,
+          { withCredentials: true }
+        );
         setMyBlogs(data);
       } catch (error) {
-        // console.log(error);
+        toast.error("Không thể tải danh sách bài viết");
       } finally {
         setLoading(false);
       }
     };
+
     fetchMyBlogs();
   }, [BACKEND_URL]);
 
-  const handleDelete = async (id) => {
-    // Thêm xác nhận trước khi xóa để an toàn
-    if (window.confirm("Bạn có chắc chắn muốn xóa bài viết này không?")) {
-      try {
-        const res = await axios.delete(
-          `${BACKEND_URL}/api/blogs/delete/${id}`,
-          {
-            withCredentials: true,
-          }
-        );
-        toast.success(res.data.message || "Đã xóa bài viết thành công");
-        setMyBlogs((prevBlogs) => prevBlogs.filter((blog) => blog._id !== id));
-      } catch (error) {
-        toast.error(error.response?.data?.message || "Không thể xóa bài viết");
-      }
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Bạn có chắc chắn muốn xóa bài viết này không?"))
+      return;
+
+    try {
+      const res = await axios.delete(`${BACKEND_URL}/api/blogs/delete/${id}`, {
+        withCredentials: true,
+      });
+
+      toast.success(res.data?.message || "Đã xóa bài viết thành công");
+      setMyBlogs((prev) => prev.filter((blog) => blog._id !== id));
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Không thể xóa bài viết");
     }
   };
 
@@ -58,18 +69,18 @@ function MyBlogs() {
           </div>
         ) : (
           <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {myBlogs && myBlogs.length > 0 ? (
-              myBlogs.map((element) => (
+            {myBlogs.length > 0 ? (
+              myBlogs.map((blog) => (
                 <div
+                  key={blog._id}
                   className="bg-white shadow-md hover:shadow-xl rounded-xl overflow-hidden transition-shadow duration-300 border border-gray-100 flex flex-col"
-                  key={element._id}
                 >
-                  {/* Hình ảnh */}
+                  {/* Image */}
                   <div className="relative h-48">
-                    {element?.blogImage ? (
+                    {blog.blogImage?.url ? (
                       <img
-                        src={element?.blogImage.url}
-                        alt={element.title}
+                        src={blog.blogImage.url}
+                        alt={blog.title}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -77,26 +88,27 @@ function MyBlogs() {
                         Không có ảnh
                       </div>
                     )}
+
                     <div className="absolute top-2 right-2 bg-blue-600 text-white text-[10px] px-2 py-1 rounded uppercase font-bold">
-                      {element.category}
+                      {blog.category}
                     </div>
                   </div>
 
-                  {/* Nội dung */}
+                  {/* Content */}
                   <div className="p-5 flex-grow">
                     <h4 className="text-lg font-bold text-gray-800 line-clamp-2 mb-4">
-                      {element.title}
+                      {blog.title}
                     </h4>
 
                     <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
                       <Link
-                        to={`/blog/update/${element._id}`}
+                        to={`/blog/update/${blog._id}`}
                         className="flex-1 mr-2 text-center text-sm font-semibold py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-colors duration-300"
                       >
                         CẬP NHẬT
                       </Link>
                       <button
-                        onClick={() => handleDelete(element._id)}
+                        onClick={() => handleDelete(blog._id)}
                         className="flex-1 ml-2 text-center text-sm font-semibold py-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-colors duration-300"
                       >
                         XÓA
@@ -123,6 +135,6 @@ function MyBlogs() {
       </div>
     </div>
   );
-}
+};
 
 export default MyBlogs;

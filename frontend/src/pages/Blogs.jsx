@@ -1,4 +1,4 @@
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/auth/useAuth";
 import { Link } from "react-router-dom";
 
 function Blogs() {

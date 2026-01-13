@@ -1,34 +1,33 @@
+import React, { useState, ChangeEvent, FormEvent } from "react";
 import axios from "axios";
-import React, { useState } from "react";
 import toast from "react-hot-toast";
 
-function CreateBlog() {
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("");
-  const [about, setAbout] = useState("");
+const CreateBlog: React.FC = () => {
+  const [title, setTitle] = useState<string>("");
+  const [category, setCategory] = useState<string>("");
+  const [about, setAbout] = useState<string>("");
 
-  const [blogImage, setBlogImage] = useState("");
-  const [blogImagePreview, setBlogImagePreview] = useState("");
+  const [blogImage, setBlogImage] = useState<File | null>(null);
+  const [blogImagePreview, setBlogImagePreview] = useState<string>("");
 
   // Lấy URL từ biến môi trường
-  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL as string;
 
-  const changePhotoHandler = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        setBlogImagePreview(reader.result);
-        setBlogImage(file);
-      };
-    }
+  const changePhotoHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      setBlogImagePreview(reader.result as string);
+      setBlogImage(file);
+    };
   };
 
-  const handleCreateBlog = async (e) => {
+  const handleCreateBlog = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Kiểm tra dữ liệu đầu vào cơ bản
     if (!title || !category || !about || !blogImage) {
       toast.error("Vui lòng điền đầy đủ thông tin và chọn ảnh bài viết!");
       return;
@@ -52,19 +51,17 @@ function CreateBlog() {
         }
       );
 
-      // console.log(data); // Đã comment log
       toast.success(data.message || "Đăng bài viết thành công!");
 
-      // Reset form sau khi đăng thành công
+      // Reset form
       setTitle("");
       setCategory("");
       setAbout("");
-      setBlogImage("");
+      setBlogImage(null);
       setBlogImagePreview("");
-    } catch (error) {
-      // console.log(error);
+    } catch (error: any) {
       toast.error(
-        error.response?.data?.message || "Đã có lỗi xảy ra khi đăng bài!"
+        error?.response?.data?.message || "Đã có lỗi xảy ra khi đăng bài!"
       );
     }
   };
@@ -103,14 +100,14 @@ function CreateBlog() {
             </label>
             <input
               type="text"
-              placeholder="Ví dụ: Lộ trình học React cho người mới bắt đầu..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ví dụ: Lộ trình học React cho người mới bắt đầu..."
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
             />
           </div>
 
-          {/* Hình ảnh bài viết */}
+          {/* Ảnh */}
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-gray-700 uppercase tracking-wider">
               Ảnh bìa bài viết
@@ -118,15 +115,15 @@ function CreateBlog() {
             <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative overflow-hidden">
               <img
                 src={
-                  blogImagePreview
-                    ? `${blogImagePreview}`
-                    : "https://via.placeholder.com/800x400?text=Chọn+ảnh+bài+viết"
+                  blogImagePreview ||
+                  "https://via.placeholder.com/800x400?text=Chọn+ảnh+bài+viết"
                 }
                 alt="Preview"
                 className="w-full max-h-64 object-cover rounded-lg shadow-sm mb-4"
               />
               <input
                 type="file"
+                accept="image/*"
                 onChange={changePhotoHandler}
                 className="absolute inset-0 opacity-0 cursor-pointer"
               />
@@ -142,15 +139,14 @@ function CreateBlog() {
               Nội dung bài viết
             </label>
             <textarea
-              rows="8"
-              placeholder="Chia sẻ những suy nghĩ hoặc kiến thức của bạn tại đây..."
+              rows={8}
               value={about}
               onChange={(e) => setAbout(e.target.value)}
+              placeholder="Chia sẻ những suy nghĩ hoặc kiến thức của bạn tại đây..."
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
             />
           </div>
 
-          {/* Nút đăng bài */}
           <button
             type="submit"
             className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition-all duration-300 transform active:scale-[0.98]"
@@ -161,6 +157,6 @@ function CreateBlog() {
       </div>
     </div>
   );
-}
+};
 
 export default CreateBlog;

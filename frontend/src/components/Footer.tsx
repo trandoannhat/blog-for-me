@@ -3,7 +3,7 @@ import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { BsYoutube } from "react-icons/bs";
 import { Link } from "react-router-dom";
 
-const Footer = () => {
+const Footer: React.FC = () => {
   return (
     <>
       <footer className="border-t py-12 bg-gray-50 mt-20">
@@ -99,7 +99,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Cột 4: Newsletter - Đăng ký nhận tin */}
+          {/* Cột 4: Newsletter */}
           <div className="text-center md:text-start">
             <h2 className="text-lg font-bold mb-4 text-gray-800 uppercase tracking-wider">
               Bản tin
@@ -113,7 +113,10 @@ const Footer = () => {
                 placeholder="Email của bạn..."
                 className="w-full px-3 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-1 focus:ring-blue-500 text-sm"
               />
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-r-md hover:bg-blue-700 transition duration-300 text-sm font-semibold">
+              <button
+                type="button"
+                className="bg-blue-600 text-white px-4 py-2 rounded-r-md hover:bg-blue-700 transition duration-300 text-sm font-semibold"
+              >
                 Gửi
               </button>
             </div>
@@ -130,7 +133,7 @@ const Footer = () => {
           <p>
             &copy; {new Date().getFullYear()} TdnBlog. Được thiết kế bởi{" "}
             <span className="text-gray-700 font-semibold not-italic">
-              Lập trình viên
+              nhatdev
             </span>
           </p>
         </div>

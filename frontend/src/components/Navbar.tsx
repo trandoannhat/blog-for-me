@@ -1,24 +1,28 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AiOutlineMenu } from "react-icons/ai";
 import { IoCloseSharp } from "react-icons/io5";
-import { useAuth } from "../context/AuthProvider";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { useAuth } from "../context/auth/useAuth";
 
 function Navbar() {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState<boolean>(false);
+
   const { profile, isAuthenticated, setIsAuthenticated } = useAuth();
   const navigateTo = useNavigate();
 
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL as string;
+
   const handleLogout = async () => {
     try {
-      const { data } = await axios.get(
-        "http://localhost:4001/api/users/logout",
-        { withCredentials: true }
-      );
+      const { data } = await axios.get(`${BACKEND_URL}/api/users/logout`, {
+        withCredentials: true,
+      });
+
       localStorage.removeItem("jwt");
-      toast.success(data.message || "Đăng xuất thành công");
+      toast.success(data?.message || "Đăng xuất thành công");
+
       setIsAuthenticated(false);
       setShow(false);
       navigateTo("/login");
@@ -37,31 +41,19 @@ function Navbar() {
 
         {/* Desktop Menu */}
         <ul className="hidden md:flex space-x-8 font-medium">
-          <Link to="/" className="hover:text-blue-600 transition duration-300">
+          <Link to="/" className="hover:text-blue-600 transition">
             TRANG CHỦ
           </Link>
-          <Link
-            to="/blogs"
-            className="hover:text-blue-600 transition duration-300"
-          >
+          <Link to="/blogs" className="hover:text-blue-600 transition">
             BÀI VIẾT
           </Link>
-          <Link
-            to="/creators"
-            className="hover:text-blue-600 transition duration-300"
-          >
+          <Link to="/creators" className="hover:text-blue-600 transition">
             TÁC GIẢ
           </Link>
-          <Link
-            to="/about"
-            className="hover:text-blue-600 transition duration-300"
-          >
+          <Link to="/about" className="hover:text-blue-600 transition">
             GIỚI THIỆU
           </Link>
-          <Link
-            to="/contact"
-            className="hover:text-blue-600 transition duration-300"
-          >
+          <Link to="/contact" className="hover:text-blue-600 transition">
             LIÊN HỆ
           </Link>
         </ul>
@@ -89,7 +81,7 @@ function Navbar() {
               <img
                 src={profile?.user?.photo?.url}
                 alt="avatar"
-                className="w-10 h-10 rounded-full border border-gray-200 object-cover"
+                className="w-10 h-10 rounded-full border object-cover"
               />
               <button
                 onClick={handleLogout}
@@ -110,11 +102,11 @@ function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Menu */}
       <div
         className={`fixed top-0 left-0 w-full h-screen bg-white transform ${
           show ? "translate-x-0" : "translate-x-full"
-        } transition-transform duration-300 ease-in-out md:hidden z-40`}
+        } transition-transform duration-300 md:hidden z-40`}
       >
         <div className="flex flex-col items-center justify-center h-full space-y-8 text-2xl font-semibold">
           <Link to="/" onClick={() => setShow(false)}>
